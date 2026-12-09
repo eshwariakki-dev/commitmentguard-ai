@@ -17,7 +17,16 @@ function App() {
   const [result, setResult] = useState(null);
 
   async function handleVerify() {
-    const text = requestText.trim() || EXAMPLE_REQUEST;
+    if (loading) return;
+
+    const text = requestText.trim();
+
+    if (!text) {
+      setError("Please enter a request before verification.");
+      setResult(null);
+      return;
+    }
+
     setLoading(true);
     setError(null);
     setResult(null);
@@ -28,7 +37,11 @@ function App() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ request: text }),
       });
-      if (!res.ok) throw new Error(`Server responded with ${res.status}`);
+
+      if (!res.ok) {
+        throw new Error(`Server responded with ${res.status}`);
+      }
+
       const data = await res.json();
       setResult(data);
     } catch (err) {
@@ -60,6 +73,7 @@ function App() {
             </p>
           </div>
         </div>
+
         <div className="status-pill">
           <span className="status-dot" />
           System active
@@ -71,17 +85,25 @@ function App() {
           <label className="panel-label" htmlFor="request-input">
             Buyer request
           </label>
+
           <textarea
             id="request-input"
             className="request-input"
             placeholder={EXAMPLE_REQUEST}
             value={requestText}
-            onChange={(e) => setRequestText(e.target.value)}
+            onChange={(e) => {
+              setRequestText(e.target.value);
+              setError(null);
+            }}
             onKeyDown={handleKeyDown}
             rows={3}
           />
+
           <div className="request-footer">
-            <span className="example-hint">Example: "{EXAMPLE_REQUEST}"</span>
+            <span className="example-hint">
+              Example: "{EXAMPLE_REQUEST}"
+            </span>
+
             <button
               className="verify-btn"
               onClick={handleVerify}
@@ -107,7 +129,9 @@ function App() {
 
             {result.final_status === "NO_MATCH" ? (
               <div className="no-match-card">
-                <span className="status-badge blocked">NO MATCH</span>
+                <span className="status-badge blocked">
+                  NO MATCH
+                </span>
                 <p>{result.message}</p>
               </div>
             ) : (
@@ -130,6 +154,7 @@ function App() {
                     <span className="status-badge blocked">
                       NO VERIFIED ALTERNATIVE AVAILABLE
                     </span>
+
                     <p>
                       No product in this category satisfies every requirement.
                       Rather than make a false promise, CommitmentGuard stops
